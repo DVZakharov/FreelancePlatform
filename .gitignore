@@ -1,6 +1,8 @@
 ﻿# Build results
 bin/
+/bin/
 obj/
+/obj/
 
 # Visual Studio
 .vs/
@@ -21,3 +23,5 @@ obj/
 
 # Test results
 TestResults/
+.sonarqube
+coverage*

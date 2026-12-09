@@ -21,14 +21,11 @@ public sealed class AppFixture : IAsyncLifetime
         var appHost = await DistributedApplicationTestingBuilder
             .CreateAsync<Projects.FreelancePlatform_AppHost>(ct);
 
-        // Без volume каждый прогон стартует с пустой БД. Иначе тест пойдёт в вашу dev-базу,
-        // и bootstrap админа упадёт, если админ там уже есть
         var postgres = appHost.Resources.Single(r => r.Name == "postgres");
         foreach (var mount in postgres.Annotations.OfType<ContainerMountAnnotation>()
                      .Where(m => m.Type == ContainerMountType.Volume).ToList())
             postgres.Annotations.Remove(mount);
 
-        // Секреты для Api. Не уверен в точной сигнатуре EnvironmentCallbackAnnotation в вашей версии Aspire
         var api = appHost.Resources.Single(r => r.Name == "api");
         api.Annotations.Add(new EnvironmentCallbackAnnotation("Admin__SetupSecret", () => SetupSecret));
         api.Annotations.Add(new EnvironmentCallbackAnnotation("Jwt__Secret",
@@ -52,7 +49,6 @@ public sealed class AppFixture : IAsyncLifetime
         return (email, await ReadTokenAsync(response));
     }
 
-    // Админ создаётся один раз на весь прогон: bootstrap работает, только пока админов нет
     public Task<string> GetAdminTokenAsync() => _adminToken.Value;
 
     private async Task<string> CreateAdminAsync()
@@ -64,7 +60,6 @@ public sealed class AppFixture : IAsyncLifetime
             new { Email = email, SetupSecret }, ct);
         promote.EnsureSuccessStatusCode();
 
-        // Роль лежит в токене, поэтому логинимся заново
         var login = await Http.PostAsJsonAsync("/api/v1/auth/login", new { Email = email, Password }, ct);
         login.EnsureSuccessStatusCode();
         return await ReadTokenAsync(login);
@@ -77,7 +72,6 @@ public sealed class AppFixture : IAsyncLifetime
         return Prop(value, "accessToken").GetString()!;
     }
 
-    // Имена свойств в ответе могут быть и PascalCase, и camelCase, поэтому ищем без учёта регистра
     private static JsonElement Prop(JsonElement element, string name) =>
         element.EnumerateObject()
             .First(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)).Value;

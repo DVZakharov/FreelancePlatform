@@ -21,20 +21,20 @@ public class AdminRolesTests
         return user.Id;
     }
 
-    private Task<IResult> PromoteAsync(Guid id) =>
+    private Task<IResult> PromoteAsync(Guid id, CancellationToken ct) =>
         _testDb.RunAsync(db => PromoteUserEndpoint.Handle(
-            id.ToString(), db, TestContext.Current.CancellationToken));
+            id.ToString(), db, ct));
 
-    private Task<IResult> DemoteAsync(Guid id) =>
+    private Task<IResult> DemoteAsync(Guid id, CancellationToken ct) =>
         _testDb.RunAsync(db => DemoteUserEndpoint.Handle(
-            id.ToString(), db, TestContext.Current.CancellationToken));
+            id.ToString(), db, ct));
 
     [Fact(Timeout = 10_000)]
     public async Task Promote_AddsAdminFlag_AndKeepsClient()
     {
         var id = await SeedUserAsync(UserRole.Client);
 
-        var response = await PromoteAsync(id);
+        var response = await PromoteAsync(id, TestContext.Current.CancellationToken);
 
         Assert.Equal(200, ResultAssert.Unwrap<object>(response).Code);
 
@@ -48,12 +48,12 @@ public class AdminRolesTests
     {
         var id = await SeedUserAsync(UserRole.Admin);
 
-        Assert.Equal(409, ResultAssert.Unwrap<object>(await PromoteAsync(id)).Code);
+        Assert.Equal(409, ResultAssert.Unwrap<object>(await PromoteAsync(id, TestContext.Current.CancellationToken)).Code);
     }
 
     [Fact(Timeout = 10_000)]
     public async Task Promote_UnknownUser_Returns404() =>
-        Assert.Equal(404, ResultAssert.Unwrap<object>(await PromoteAsync(Guid.NewGuid())).Code);
+        Assert.Equal(404, ResultAssert.Unwrap<object>(await PromoteAsync(Guid.NewGuid(), TestContext.Current.CancellationToken)).Code);
 
     [Fact(Timeout = 10_000)]
     public async Task Demote_RemovesAdminFlag_KeepsOtherRoles_AndRevokesSessions()
@@ -70,7 +70,7 @@ public class AdminRolesTests
             await db.SaveChangesAsync(TestContext.Current.CancellationToken);
         }
 
-        var response = await DemoteAsync(target);
+        var response = await DemoteAsync(target, TestContext.Current.CancellationToken);
 
         Assert.Equal(200, ResultAssert.Unwrap<object>(response).Code);
 
@@ -88,7 +88,7 @@ public class AdminRolesTests
     {
         var only = await SeedUserAsync(UserRole.Admin);
 
-        var response = await DemoteAsync(only);
+        var response = await DemoteAsync(only, TestContext.Current.CancellationToken);
 
         Assert.Equal(409, ResultAssert.Unwrap<object>(response).Code);
 
@@ -102,6 +102,6 @@ public class AdminRolesTests
         await SeedUserAsync(UserRole.Admin);
         var regular = await SeedUserAsync(UserRole.Client);
 
-        Assert.Equal(409, ResultAssert.Unwrap<object>(await DemoteAsync(regular)).Code);
+        Assert.Equal(409, ResultAssert.Unwrap<object>(await DemoteAsync(regular, TestContext.Current.CancellationToken)).Code);
     }
 }

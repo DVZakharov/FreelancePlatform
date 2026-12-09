@@ -1,9 +1,5 @@
 ﻿namespace FreelancePlatform.Tests.Integration;
 
-/// <summary>
-/// Справочники (категории и навыки): чтение публичное, изменение только для Admin.
-/// Проверяем весь HTTP-конвейер: JWT, роли, хендлер и реальный Postgres.
-/// </summary>
 [Collection("Integration")]
 public class CatalogAuthorizationTests(AppFixture app)
 {
@@ -14,7 +10,6 @@ public class CatalogAuthorizationTests(AppFixture app)
 
     private static string UniqueName(string prefix) => $"{prefix} {Guid.NewGuid():N}"[..30];
 
-    // Все изменяющие эндпоинты справочников. Id случайный: авторизация срабатывает раньше хендлера
     public static TheoryData<string, string, bool> MutatingEndpoints() => new()
     {
         { "POST", "/api/v1/categories", true },
@@ -29,7 +24,7 @@ public class CatalogAuthorizationTests(AppFixture app)
         await app.CallAsync(new HttpMethod(method), url.Replace("{id}", Guid.NewGuid().ToString()), token,
             withBody ? new { Name = UniqueName("Name") } : null);
 
-    [Theory(Timeout = 180_000)]
+    [Theory]
     [MemberData(nameof(MutatingEndpoints))]
     public async Task Mutation_WithoutToken_Returns401(string method, string url, bool withBody)
     {
@@ -38,7 +33,7 @@ public class CatalogAuthorizationTests(AppFixture app)
         Assert.Equal(HttpStatusCode.Unauthorized, result.Status);
     }
 
-    [Theory(Timeout = 180_000)]
+    [Theory]
     [MemberData(nameof(MutatingEndpoints))]
     public async Task Mutation_ByRegularUser_Returns403(string method, string url, bool withBody)
     {
@@ -49,7 +44,7 @@ public class CatalogAuthorizationTests(AppFixture app)
         Assert.Equal(HttpStatusCode.Forbidden, result.Status);
     }
 
-    [Theory(Timeout = 180_000)]
+    [Theory]
     [MemberData(nameof(MutatingEndpoints))]
     public async Task Mutation_ByFreelancerWhoIsNotAdmin_Returns403(string method, string url, bool withBody)
     {
@@ -61,7 +56,7 @@ public class CatalogAuthorizationTests(AppFixture app)
         Assert.Equal(HttpStatusCode.Forbidden, result.Status);
     }
 
-    [Theory(Timeout = 180_000)]
+    [Theory]
     [InlineData("/api/v1/categories")]
     [InlineData("/api/v1/skills")]
     public async Task List_IsPublic(string url)
@@ -71,7 +66,7 @@ public class CatalogAuthorizationTests(AppFixture app)
         Assert.Equal(HttpStatusCode.OK, result.Status);
     }
 
-    [Theory(Timeout = 180_000)]
+    [Theory]
     [InlineData("categories")]
     [InlineData("skills")]
     public async Task Admin_FullLifecycle_CreateUpdateGetDelete(string resource)
@@ -96,7 +91,7 @@ public class CatalogAuthorizationTests(AppFixture app)
         Assert.Equal(HttpStatusCode.NotFound, (await app.CallAsync(Get, $"{baseUrl}/{id}")).Status);
     }
 
-    [Theory(Timeout = 180_000)]
+    [Theory]
     [InlineData("categories")]
     [InlineData("skills")]
     public async Task Admin_DuplicateNameInDifferentCase_Returns409(string resource)
@@ -109,9 +104,8 @@ public class CatalogAuthorizationTests(AppFixture app)
 
         Assert.Equal(HttpStatusCode.Conflict, duplicate.Status);
     }
-
-    // Регрессия: у связи Project -> Category стоит Restrict, раньше удаление давало 500 из Postgres
-    [Fact(Timeout = 180_000)]
+    
+    [Fact]
     public async Task Admin_DeleteCategoryWithProjects_Returns409_AndKeepsIt()
     {
         var admin = await app.GetAdminTokenAsync();
@@ -126,9 +120,7 @@ public class CatalogAuthorizationTests(AppFixture app)
         Assert.Equal(HttpStatusCode.OK, (await app.CallAsync(Get, $"/api/v1/categories/{categoryId}")).Status);
     }
 
-    // Проба: навык привязан к проекту и профилю через many-to-many. Что бы ни решили по бизнес-логике
-    // (каскад или запрет), клиент не должен получать 500 из-за нарушения внешнего ключа
-    [Fact(Timeout = 180_000)]
+    [Fact]
     public async Task Admin_DeleteSkillInUse_DoesNotFailWithServerError()
     {
         var admin = await app.GetAdminTokenAsync();

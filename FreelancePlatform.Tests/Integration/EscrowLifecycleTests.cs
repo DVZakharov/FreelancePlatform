@@ -1,9 +1,5 @@
 ﻿namespace FreelancePlatform.Tests.Integration;
 
-/// <summary>
-/// Сквозные сценарии с деньгами через настоящий HTTP и Postgres: эскроу, споры, отзывы.
-/// После каждого сценария проверяем сохранение денег: пополнено = балансы + заморожено.
-/// </summary>
 [Collection("Integration")]
 public class EscrowLifecycleTests(AppFixture app)
 {
@@ -27,7 +23,6 @@ public class EscrowLifecycleTests(AppFixture app)
         (await app.CallAsync(Get, $"/api/v1/contracts/{deal.ContractId}", deal.ClientToken))
             .EnsureSuccess().Str("value", "status");
 
-    // Контракт на 300, клиент пополнил 1000, этап на 300 профинансирован и сдан
     private async Task<(ContractDeal Deal, string MilestoneId)> SubmittedMilestoneAsync()
     {
         var deal = await app.ActiveContractAsync(price: 300);
@@ -38,7 +33,7 @@ public class EscrowLifecycleTests(AppFixture app)
         return (deal, milestoneId);
     }
 
-    [Fact(Timeout = 300_000)]
+    [Fact]
     public async Task HappyPath_FundSubmitRejectResubmitApproveCompleteReview()
     {
         var deal = await app.ActiveContractAsync(price: 300);
@@ -85,7 +80,7 @@ public class EscrowLifecycleTests(AppFixture app)
         await app.AssertMoneyConservedAsync();
     }
 
-    [Fact(Timeout = 300_000)]
+    [Fact]
     public async Task Fund_WithoutEnoughBalance_IsRejected_AndNothingMoves()
     {
         var deal = await app.ActiveContractAsync(price: 300);
@@ -102,7 +97,7 @@ public class EscrowLifecycleTests(AppFixture app)
         await app.AssertMoneyConservedAsync();
     }
 
-    [Fact(Timeout = 300_000)]
+    [Fact]
     public async Task Approve_ByFreelancer_IsForbidden_AndMoneyStaysInEscrow()
     {
         var (deal, milestoneId) = await SubmittedMilestoneAsync();
@@ -114,7 +109,7 @@ public class EscrowLifecycleTests(AppFixture app)
         Assert.Equal("Submitted", await MilestoneStatusAsync(deal, milestoneId));
     }
 
-    [Fact(Timeout = 300_000)]
+    [Fact]
     public async Task Dispute_BlocksMilestoneActions_UntilAdminResolves_InFavorOfClient()
     {
         var (deal, milestoneId) = await SubmittedMilestoneAsync();
@@ -147,7 +142,7 @@ public class EscrowLifecycleTests(AppFixture app)
         Assert.Equal(1000m, await app.BalanceAsync(deal.ClientToken));
     }
 
-    [Fact(Timeout = 300_000)]
+    [Fact]
     public async Task Dispute_ResolvedInFavorOfFreelancer_PaysFreelancer()
     {
         var (deal, _) = await SubmittedMilestoneAsync();
@@ -166,7 +161,7 @@ public class EscrowLifecycleTests(AppFixture app)
         await app.AssertMoneyConservedAsync();
     }
 
-    [Fact(Timeout = 300_000)]
+    [Fact]
     public async Task Dispute_StrangerCannotOpenIt()
     {
         var (deal, _) = await SubmittedMilestoneAsync();

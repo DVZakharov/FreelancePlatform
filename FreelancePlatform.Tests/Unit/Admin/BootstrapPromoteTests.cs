@@ -29,17 +29,17 @@ public class BootstrapPromoteTests
         return user;
     }
 
-    private Task<IResult> BootstrapAsync(string email, string secret, string? configuredSecret = Secret) =>
+    private Task<IResult> BootstrapAsync(CancellationToken ct, string email, string secret, string? configuredSecret = Secret) =>
         _testDb.RunAsync(db => BootstrapPromoteEndpoint.Handle(
             new BootstrapPromoteRequest(email, secret),
-            new BootstrapPromoteValidator(), db, Config(configuredSecret), TestContext.Current.CancellationToken));
+            new BootstrapPromoteValidator(), db, Config(configuredSecret), ct));
 
     [Fact(Timeout = 10_000)]
     public async Task Bootstrap_WithRightSecret_MakesUserAdmin_AndKeepsOtherRoles()
     {
         var user = await SeedUserAsync();
 
-        var response = await BootstrapAsync(user.Email, Secret);
+        var response = await BootstrapAsync(TestContext.Current.CancellationToken, user.Email, Secret);
 
         Assert.Equal(200, ResultAssert.Unwrap<object>(response).Code);
 
@@ -54,7 +54,7 @@ public class BootstrapPromoteTests
     {
         var user = await SeedUserAsync();
 
-        var response = await BootstrapAsync(user.Email, "wrong");
+        var response = await BootstrapAsync(TestContext.Current.CancellationToken, user.Email, "wrong");
 
         Assert.Equal(403, ResultAssert.Unwrap<object>(response).Code);
 
@@ -68,7 +68,7 @@ public class BootstrapPromoteTests
         var user = await SeedUserAsync();
 
         // Секрет в конфиге не задан. Защита от случая "забыли настроить" и сравнения null == null
-        var response = await BootstrapAsync(user.Email, "anything", configuredSecret: null);
+        var response = await BootstrapAsync(TestContext.Current.CancellationToken, user.Email, "anything", configuredSecret: null);
 
         Assert.Equal(403, ResultAssert.Unwrap<object>(response).Code);
     }
@@ -79,7 +79,7 @@ public class BootstrapPromoteTests
         await SeedUserAsync(UserRole.Admin);
         var other = await SeedUserAsync();
 
-        var response = await BootstrapAsync(other.Email, Secret);
+        var response = await BootstrapAsync(TestContext.Current.CancellationToken, other.Email, Secret);
 
         Assert.Equal(403, ResultAssert.Unwrap<object>(response).Code);
 
@@ -90,7 +90,7 @@ public class BootstrapPromoteTests
     [Fact(Timeout = 10_000)]
     public async Task Bootstrap_UnknownEmail_Returns404()
     {
-        var response = await BootstrapAsync("nobody@test.local", Secret);
+        var response = await BootstrapAsync(TestContext.Current.CancellationToken, "nobody@test.local", Secret);
 
         Assert.Equal(404, ResultAssert.Unwrap<object>(response).Code);
     }

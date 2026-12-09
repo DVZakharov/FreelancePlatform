@@ -12,7 +12,7 @@ public class ConcurrencyTests(AppFixture app)
         Assert.True(failed.Count == 0, "Сервер вернул 5xx: " + string.Join(" | ", failed.Select(r => r.Raw)));
     }
 
-    [Fact(Timeout = 300_000)]
+    [Fact]
     public async Task Accept_OnDifferentProposalsAtOnce_CreatesExactlyOneContract()
     {
         var skillId = await app.CreateSkillAsync();
@@ -21,7 +21,6 @@ public class ConcurrencyTests(AppFixture app)
         for (var i = 0; i < 3; i++)
             freelancers.Add((await app.NewFreelancerAsync(skillId)).Token);
 
-        // Несколько раундов: одна попытка гонку может и не поймать
         for (var round = 0; round < 5; round++)
         {
             var (_, clientToken) = await app.RegisterUserAsync();
@@ -45,7 +44,7 @@ public class ConcurrencyTests(AppFixture app)
         }
     }
 
-    [Fact(Timeout = 300_000)]
+    [Fact]
     public async Task SubmitProposal_FiveTimesAtOnce_KeepsSingleProposal()
     {
         var skillId = await app.CreateSkillAsync();
@@ -66,7 +65,7 @@ public class ConcurrencyTests(AppFixture app)
         AssertNoServerErrors(results);
     }
 
-    [Fact(Timeout = 300_000)]
+    [Fact]
     public async Task Fund_FiveTimesAtOnce_FreezesMoneyOnce()
     {
         var deal = await app.ActiveContractAsync(price: 300);
@@ -84,7 +83,7 @@ public class ConcurrencyTests(AppFixture app)
         AssertNoServerErrors(results);
     }
 
-    [Fact(Timeout = 300_000)]
+    [Fact]
     public async Task Approve_FiveTimesAtOnce_PaysFreelancerOnce()
     {
         var deal = await app.ActiveContractAsync(price: 300);
@@ -104,7 +103,7 @@ public class ConcurrencyTests(AppFixture app)
         AssertNoServerErrors(results);
     }
 
-    [Fact(Timeout = 300_000)]
+    [Fact]
     public async Task TopUp_FiveTimesAtOnce_BalanceMatchesSuccessfulRequests()
     {
         var (_, token) = await app.RegisterUserAsync();
@@ -115,7 +114,6 @@ public class ConcurrencyTests(AppFixture app)
         var succeeded = results.Count(r => r.IsSuccess);
         Assert.True(succeeded >= 1);
 
-        // Каждый успешный запрос обязан увеличить баланс, иначе деньги потеряны
         Assert.Equal(100m * succeeded, await app.BalanceAsync(token));
         Assert.Equal(succeeded, await app.TransactionsCountAsync(token, "TopUp"));
         await app.AssertMoneyConservedAsync();

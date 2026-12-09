@@ -31,7 +31,6 @@ public sealed class ApiResult
     public ApiResult EnsureSuccess() =>
         IsSuccess ? this : throw new InvalidOperationException($"Ожидался 2xx, пришло {Code}: {Raw}");
 
-    // Путь по вложенным свойствам без учёта регистра: Find("value", "id")
     public JsonElement? Find(params string[] path)
     {
         var current = _root;
@@ -56,7 +55,6 @@ public sealed class ApiResult
     public List<JsonElement> List(params string[] path) =>
         Find(path) is { ValueKind: JsonValueKind.Array } array ? [.. array.EnumerateArray()] : throw Missing(path);
 
-    // Значения одного поля у всех элементов массива
     public List<string?> Pluck(string[] listPath, string field) =>
         [.. List(listPath).Select(item => item.EnumerateObject()
             .FirstOrDefault(p => string.Equals(p.Name, field, StringComparison.OrdinalIgnoreCase)).Value.GetString())];
