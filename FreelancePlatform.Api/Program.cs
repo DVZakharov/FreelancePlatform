@@ -12,7 +12,7 @@ builder
 
 builder.Services
     .AddWolverineHttpServices()
-    .AddSwaggerWithJwt()
+    .AddOpenApiWithJwt()
     .AddJwtAuthentication(builder.Configuration)
     .AddGlobalExceptionHandling()
     .AddApplication()
@@ -21,7 +21,7 @@ builder.Services
 var app = builder.Build();
 
 app.MapDefaultEndpoints();
-app.UseSwaggerWithUi();
+app.UseScalarUi(); 
 
 app.UseExceptionHandler();
 
