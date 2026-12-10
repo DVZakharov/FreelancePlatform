@@ -77,7 +77,28 @@ public static class FundMilestoneEndpoint
             Description = $"Funded milestone: {milestone.Title}"
         });
 
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            var actualStatus = await db.Milestones.AsNoTracking()
+                .Where(m => m.Id == milestone.Id)
+                .Select(m => m.Status)
+                .FirstAsync(ct);
+            if (actualStatus != MilestoneStatus.Pending)
+                return Result<MilestoneDto>.Conflict(MilestoneTextResponses.AlreadyFunded).ToHttpResult();
+
+            var actualBalance = await db.Users.AsNoTracking()
+                .Where(u => u.Id == currentUserId)
+                .Select(u => u.Balance)
+                .FirstAsync(ct);
+            if (actualBalance < milestone.Amount)
+                return Result<MilestoneDto>.BadRequest(MilestoneTextResponses.InsufficientBalance).ToHttpResult();
+
+            throw;
+        }
 
         return Result<MilestoneDto>.Ok(MilestoneDto.FromEntity(milestone), MilestoneTextResponses.Funded).ToHttpResult();
     }
