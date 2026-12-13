@@ -40,12 +40,12 @@ public static class ValidationExtensions
     public static IRuleBuilderOptions<T, int> MustBeValidPageNumber<T>(this IRuleBuilder<T, int> ruleBuilder)
     {
         return ruleBuilder
-            .GreaterThan(0).WithMessage(ValidatorsTextResponses.PageNumberInvalid);
+            .InclusiveBetween(1, ValidationLimits.MaxPageNumber).WithMessage(ValidatorsTextResponses.PageNumberInvalid);
     }
 
     public static IRuleBuilderOptions<T, int> MustBeValidPageSize<T>(this IRuleBuilder<T, int> ruleBuilder)
     {
         return ruleBuilder
-            .GreaterThan(0).WithMessage(ValidatorsTextResponses.PageSizeInvalid);
+            .InclusiveBetween(1, ValidationLimits.MaxPageSize).WithMessage(ValidatorsTextResponses.PageSizeInvalid);
     }
 }

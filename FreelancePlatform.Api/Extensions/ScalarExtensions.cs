@@ -50,8 +50,7 @@ public static class ScalarExtensions
             app.MapOpenApi();
             app.MapScalarApiReference(options => options
                 .WithTitle("FreelancePlatform.Api")
-                .AddPreferredSecuritySchemes(JwtBearerDefaults.AuthenticationScheme)
-                .WithJavaScriptConfiguration("/scalar-config.js"));
+                .AddPreferredSecuritySchemes(JwtBearerDefaults.AuthenticationScheme));
         }
 
         return app;

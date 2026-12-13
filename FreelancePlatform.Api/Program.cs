@@ -20,6 +20,14 @@ builder.Services
 
 var app = builder.Build();
 
+app.Use(async (ctx, next) =>
+{
+    ctx.Response.Headers.XContentTypeOptions = "nosniff";
+    ctx.Response.Headers["Cross-Origin-Resource-Policy"] = "same-origin";
+    ctx.Response.Headers.CacheControl = "no-store";
+    await next();
+});
+
 app.MapDefaultEndpoints();
 app.UseScalarUi(); 
 

@@ -2,8 +2,8 @@
 
 public static class ValidatorsTextResponses
 {
-    public const string PageNumberInvalid = "Номер страницы должен быть больше 0.";
-    public const string PageSizeInvalid = "Размер страницы должен быть больше 0.";
+    public const string PageNumberInvalid = "Номер страницы должен быть от 1 до 100000.";
+    public const string PageSizeInvalid = "Размер страницы должен быть от 1 до 100.";
 
     public const string InvalidNameEmpty = "Название не может быть пустым.";
     public const string InvalidNameLength = "Название должно содержать от 2 до 100 символов.";

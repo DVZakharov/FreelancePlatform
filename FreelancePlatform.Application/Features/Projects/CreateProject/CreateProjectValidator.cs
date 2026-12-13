@@ -1,4 +1,5 @@
-﻿using FluentValidation;
+﻿using FreelancePlatform.Application.Common;
+using FluentValidation;
 using FreelancePlatform.Application.Common.Validators;
 using FreelancePlatform.Domain.Enums;
 
@@ -19,9 +20,11 @@ public class CreateProjectValidator : AbstractValidator<CreateProjectRequest>
         
         RuleFor(x => x.BudgetType).MustBeValidEnum<CreateProjectRequest, BudgetType>();
         
-        RuleFor(x => x.BudgetMin).GreaterThanOrEqualTo(0).WithMessage(ProjectTextResponses.InvalidBudgetMin);
+        RuleFor(x => x.BudgetMin).GreaterThanOrEqualTo(0).WithMessage(ProjectTextResponses.InvalidBudgetMin)
+            .LessThanOrEqualTo(ValidationLimits.MaxMoney);
         
-        RuleFor(x => x.BudgetMax).GreaterThanOrEqualTo(x => x.BudgetMin).WithMessage(ProjectTextResponses.InvalidBudgetMax);
+        RuleFor(x => x.BudgetMax).GreaterThanOrEqualTo(x => x.BudgetMin).WithMessage(ProjectTextResponses.InvalidBudgetMax)
+            .LessThanOrEqualTo(ValidationLimits.MaxMoney);
         
         RuleFor(x => x.SkillIds).NotNull().WithMessage(ProjectTextResponses.SkillIdsRequired);
         RuleForEach(x => x.SkillIds).MustBeValidGuid();
