@@ -39,7 +39,7 @@ public static class GetMilestonesForContractEndpoint
             return Result<List<MilestoneDto>>.Forbidden(MilestoneTextResponses.NotParticipant).ToHttpResult();
 
         var milestones = await db.Milestones
-            .Where(m => m.ContractId == Guid.Parse(contractId))
+            .Where(m => m.ContractId == contract.Id)
             .OrderBy(m => m.CreatedAt)
             .ToListAsync(ct);
 
