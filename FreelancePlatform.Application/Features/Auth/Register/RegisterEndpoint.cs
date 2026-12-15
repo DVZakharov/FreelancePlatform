@@ -28,13 +28,15 @@ public static class RegisterEndpoint
         if (!validationResult.IsValid)
             return Result<LoginResponse>.BadRequest(AuthTextResponses.ValidationFailed, [.. validationResult.Errors.Select(x => x.ErrorMessage)]).ToHttpResult();
 
-        var exists = await db.Users.AnyAsync(u => u.Email == request.Email, ct);
+        var email = request.Email.Trim().ToLowerInvariant();
+        
+        var exists = await db.Users.AnyAsync(u => u.Email == email, ct);
         if (exists)
             return Result<LoginResponse>.Conflict(AuthTextResponses.EmailAlreadyExists).ToHttpResult();
 
         var user = new UserEntity
         {
-            Email = request.Email,
+            Email = email,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             FullName = request.FullName,
             Role = UserRole.Client,

@@ -24,7 +24,7 @@ public class JwtTokenGenerator(IOptions<JwtSettings> settings) : IJwtTokenGenera
         };
         claims.AddRange(Enum.GetValues<UserRole>().Where(r => r != UserRole.None && user.Role.HasFlag(r)).Select(role => new Claim(ClaimTypes.Role, role.ToString())));
 
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.Secret));
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.Key));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
         var token = new JwtSecurityToken(

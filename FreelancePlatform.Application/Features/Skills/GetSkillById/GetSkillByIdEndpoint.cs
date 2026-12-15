@@ -26,9 +26,9 @@ public static class GetSkillByIdEndpoint
         if (!validationResult.IsValid)
             return Result<SkillDto>.BadRequest(SkillsTextResponses.ValidationFailed, [.. validationResult.Errors.Select(x => x.ErrorMessage)]).ToHttpResult();
 
-        var entity = db.Skills
+        var entity = await db.Skills
             .AsNoTracking()
-            .FirstOrDefault(x => x.Id == Guid.Parse(request.Id));
+            .FirstOrDefaultAsync(x => x.Id == Guid.Parse(request.Id), ct);
 
         if (entity == null)
             return Result<SkillDto>.NotFound(SkillsTextResponses.NotFound).ToHttpResult();

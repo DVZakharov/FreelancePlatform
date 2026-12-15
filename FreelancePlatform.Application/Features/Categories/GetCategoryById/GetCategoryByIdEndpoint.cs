@@ -26,9 +26,9 @@ public static class GetCategoryByIdEndpoint
         if (!validationResult.IsValid)
             return Result<CategoryDto>.BadRequest(CategoriesTextResponses.ValidationFailed, [.. validationResult.Errors.Select(x => x.ErrorMessage)]).ToHttpResult();
 
-        var entity = db.Categories
+        var entity = await db.Categories
             .AsNoTracking()
-            .FirstOrDefault(x => x.Id == Guid.Parse(request.Id));
+            .FirstOrDefaultAsync(x => x.Id == Guid.Parse(request.Id), ct);
 
         if (entity == null)
             return Result<CategoryDto>.NotFound(CategoriesTextResponses.NotFound).ToHttpResult();
