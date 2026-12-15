@@ -6,7 +6,7 @@ var postgres = builder.AddPostgres("postgres")
 
 var freelanceDb = postgres.AddDatabase("freelancedb");
 
-var api = builder.AddDotnetProject("api", "./FreelancePlatform.Api/FreelancePlatform.Api.csproj")
+var api = builder.AddDotnetProject("api", "../FreelancePlatform.Api/FreelancePlatform.Api.csproj")
     .WithReference(freelanceDb)
     .WaitFor(freelanceDb);
 

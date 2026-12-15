@@ -28,7 +28,7 @@ public sealed class AppFixture : IAsyncLifetime
 
         var api = appHost.Resources.Single(r => r.Name == "api");
         api.Annotations.Add(new EnvironmentCallbackAnnotation("Admin__SetupSecret", () => SetupSecret));
-        api.Annotations.Add(new EnvironmentCallbackAnnotation("Jwt__Secret",
+        api.Annotations.Add(new EnvironmentCallbackAnnotation("Jwt__Key",
             () => "integration-test-jwt-secret-at-least-32-chars!!"));
 
         _app = await appHost.BuildAsync(ct);
