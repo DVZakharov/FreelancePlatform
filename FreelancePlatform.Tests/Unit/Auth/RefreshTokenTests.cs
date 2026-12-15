@@ -17,7 +17,7 @@ public class RefreshTokenTests
         AccessTokenExpiryMinutes = 30,
         Issuer = "test",
         RefreshTokenExpiryDays = 14,
-        Secret = "unit-test-secret-at-least-32-characters!!"
+        Key = "unit-test-secret-at-least-32-characters!!"
     };
 
     private static readonly JwtTokenGenerator Jwt = new(Options.Create(JwtSettings));

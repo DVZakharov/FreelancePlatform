@@ -13,7 +13,7 @@ public static class TestAuth
         Issuer = "test",
         AccessTokenExpiryMinutes = 30,
         RefreshTokenExpiryDays = 14,
-        Secret = "unit-test-secret-at-least-32-characters!!"
+        Key = "unit-test-secret-at-least-32-characters!!"
     };
 
     public const string StrongPassword = "Str0ng!Pass";
