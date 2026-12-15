@@ -24,7 +24,8 @@ public class UpdateProjectValidator : AbstractValidator<UpdateProjectRequest>
             .LessThanOrEqualTo(ValidationLimits.MaxMoney);
 
         RuleFor(x => x.BudgetMax)
-            .GreaterThanOrEqualTo(x => x.BudgetMin).WithMessage(ProjectTextResponses.InvalidBudgetMax)
+            .GreaterThanOrEqualTo(x => x.BudgetMin)
+            .WithMessage(ProjectTextResponses.InvalidBudgetMax)
             .LessThanOrEqualTo(ValidationLimits.MaxMoney);
         
         RuleFor(x => x.SkillIds).NotNull().WithMessage(ProjectTextResponses.SkillIdsRequired);

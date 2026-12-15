@@ -28,17 +28,17 @@ public class RegisterValidator : AbstractValidator<RegisterRequest>
     }
 
     private bool ContainUppercase(string password) =>
-        password.Any(char.IsUpper);
+        password is null || password.Any(char.IsUpper);
 
     private bool ContainLowercase(string password) =>
-        password.Any(char.IsLower);
+        password is null || password.Any(char.IsLower);
 
     private bool ContainDigit(string password) =>
-        password.Any(char.IsDigit);
+        password is null || password.Any(char.IsDigit);
     
     private static readonly SearchValues<char> SpecialChars =
         SearchValues.Create("!@#$%^&*(),.?\":{}|<>_-+=/[]\\;'");
 
     private bool ContainSpecialChar(string password) =>
-        password.AsSpan().ContainsAny(SpecialChars);
+        password is null || password.AsSpan().ContainsAny(SpecialChars);
 }

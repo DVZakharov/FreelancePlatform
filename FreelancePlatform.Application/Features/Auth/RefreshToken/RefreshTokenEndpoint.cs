@@ -26,6 +26,8 @@ public static class RefreshTokenEndpoint
         JwtSettings jwtSettings,
         CancellationToken ct)
     {
+        if (request is null || string.IsNullOrEmpty(request.RefreshToken))
+            return Result<LoginResponse>.Unauthorized(AuthTextResponses.InvalidRefreshToken).ToHttpResult();
         var existingToken = await db.RefreshTokens
             .Include(r => r.User)
             .FirstOrDefaultAsync(r => r.Token == request.RefreshToken, ct);

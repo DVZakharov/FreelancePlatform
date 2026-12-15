@@ -36,7 +36,7 @@ public static class GetTransactionHistoryEndpoint
 
         var query = db.Transactions.Where(t => t.UserId == currentUserId).AsQueryable();
 
-        if (request.Type is not null)
+        if (!string.IsNullOrEmpty(request.Type))
         {
             var type = Enum.Parse<TransactionType>(request.Type, true);
             query = query.Where(t => t.Type == type);

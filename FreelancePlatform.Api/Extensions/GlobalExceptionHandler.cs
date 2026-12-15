@@ -17,6 +17,8 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger, IHos
             UnauthorizedAccessException => (401, "Unauthorized"),
 
             BadHttpRequestException bad => (bad.StatusCode, "Некорректный запрос"),
+            OverflowException oe when oe.StackTrace?.Contains("Newtonsoft.Json") == true
+                => (400, "Числовое значение вне допустимого диапазона"),
             Newtonsoft.Json.JsonException => (400, "Некорректный формат тела запроса"),
             System.Text.Json.JsonException => (400, "Некорректный формат тела запроса"),
             InvalidOperationException ioe when ioe.Message.Contains("null model", StringComparison.OrdinalIgnoreCase)

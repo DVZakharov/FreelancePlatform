@@ -18,6 +18,7 @@ public static class WolverineExtensions
             opts.UseNewtonsoftForSerialization(settings =>
             {
                 settings.NullValueHandling = NullValueHandling.Ignore;
+                settings.DateTimeZoneHandling = DateTimeZoneHandling.Utc;
                 settings.Converters.Add(new Newtonsoft.Json.Converters.StringEnumConverter());
             });
 
@@ -42,6 +43,8 @@ public static class WolverineExtensions
             opts.UseNewtonsoftJsonForSerialization(settings =>
             {
                 settings.NullValueHandling = NullValueHandling.Ignore;
+                // Даты с часовым поясом (+03:00 и т.п.) приводятся к UTC: Npgsql не пишет Kind=Local в timestamptz
+                settings.DateTimeZoneHandling = DateTimeZoneHandling.Utc;
                 settings.Converters.Add(new Newtonsoft.Json.Converters.StringEnumConverter());
             });
         });

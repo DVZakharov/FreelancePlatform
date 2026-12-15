@@ -34,7 +34,7 @@ public static class ValidationExtensions
             .NotEmpty().WithMessage(ValidatorsTextResponses.InvalidNameEmpty)
             .MinimumLength(2).WithMessage(ValidatorsTextResponses.InvalidNameLength)
             .MaximumLength(100).WithMessage(ValidatorsTextResponses.InvalidNameLength)
-            .Must(v => v.All(c => !char.IsControl(c))).WithMessage(ValidatorsTextResponses.InvalidNameFormat);
+            .Must(v => v is null || v.All(c => !char.IsControl(c))).WithMessage(ValidatorsTextResponses.InvalidNameFormat);
     }
 
     public static IRuleBuilderOptions<T, int> MustBeValidPageNumber<T>(this IRuleBuilder<T, int> ruleBuilder)
@@ -46,6 +46,7 @@ public static class ValidationExtensions
     public static IRuleBuilderOptions<T, int> MustBeValidPageSize<T>(this IRuleBuilder<T, int> ruleBuilder)
     {
         return ruleBuilder
-            .InclusiveBetween(1, ValidationLimits.MaxPageSize).WithMessage(ValidatorsTextResponses.PageSizeInvalid);
+            .InclusiveBetween(1, ValidationLimits.MaxPageSize)
+            .WithMessage(ValidatorsTextResponses.PageSizeInvalid);
     }
 }

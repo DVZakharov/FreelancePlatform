@@ -20,6 +20,8 @@ public static class LoginEndpoint
         ITokenService tokenService,
         CancellationToken ct)
     {
+        if (request is null || string.IsNullOrEmpty(request.Email) || string.IsNullOrEmpty(request.Password))
+            return Result<LoginResponse>.Unauthorized(AuthTextResponses.InvalidCredentials).ToHttpResult();
         var user = await db.Users.FirstOrDefaultAsync(u => u.Email == request.Email, ct);
 
         if (user is null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
